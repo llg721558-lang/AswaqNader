@@ -21,7 +21,7 @@ jobs:
 
       - name: Build
         run: |
-          unzip -q app.zip -d src
+          unzip -q "$(ls *.zip | sort | tail -n 1)" -d src
           mkdir /tmp/proj
           cd /tmp/proj
           flutter create --org com.mystore --project-name market_prices --platforms android .
@@ -43,6 +43,7 @@ jobs:
           sed -i "s|KEY_PLACEHOLDER|${{ secrets.FIREBASE_API_KEY }}|; s|APPID_PLACEHOLDER|${{ secrets.FIREBASE_APP_ID }}|; s|SENDER_PLACEHOLDER|${{ secrets.FIREBASE_SENDER_ID }}|; s|PROJECT_PLACEHOLDER|${{ secrets.FIREBASE_PROJECT_ID }}|" lib/firebase_options.dart
           sed -i '0,/<application/s//<uses-permission android:name="android.permission.CAMERA"\/>\n    <application/' android/app/src/main/AndroidManifest.xml
           sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 23/; s/minSdkVersion flutter.minSdkVersion/minSdkVersion 23/' android/app/build.gradle*
+          grep -n "minSdk" android/app/build.gradle*
           flutter pub get
           flutter build apk --release
 
